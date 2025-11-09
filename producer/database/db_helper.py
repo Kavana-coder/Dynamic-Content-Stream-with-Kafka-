@@ -28,7 +28,7 @@ def update_topic_status(topic_name, status):
     cursor.execute("UPDATE topics SET status=%s WHERE name=%s", (status, topic_name))
     conn.commit()
     conn.close()
-    print(f"🟢 DB updated: '{topic_name}' → {status}")
+    print(f" DB updated: '{topic_name}' → {status}")
 
 def get_pending_topics():
     conn = get_connection()

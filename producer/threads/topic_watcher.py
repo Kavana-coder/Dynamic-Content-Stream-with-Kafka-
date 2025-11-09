@@ -9,18 +9,18 @@ class TopicWatcherThread(threading.Thread):
         self.seen_topics = set()
 
     def run(self):
-        print("👀 Topic Watcher started.")
+        print(" Topic Watcher started.")
         while True:
-            topics = get_approved_topics()  # ✅ only approved topics
+            topics = get_approved_topics()  
             for t in topics:
                 if t not in self.seen_topics:
-                    print(f"🔔 Topic '{t}' approved by admin — creating in Kafka...")
+                    print(f" Topic '{t}' approved by admin — creating in Kafka...")
                     try:
                         create_kafka_topic(t)
                         update_topic_status(t, "active")  # mark active only after creation
-                        print(f"✅ Topic '{t}' is now ACTIVE in DB.")
+                        print(f"Topic '{t}' is now ACTIVE in DB.")
                     except Exception as e:
-                        print(f"⚠️ Failed to create topic '{t}': {e}")
+                        print(f" Failed to create topic '{t}': {e}")
                     self.seen_topics.add(t)
             time.sleep(self.interval)
 

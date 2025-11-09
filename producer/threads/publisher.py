@@ -12,16 +12,16 @@ class PublisherThread(threading.Thread):
         self.producer = get_producer()
 
     def run(self):
-        print("🚀 Publisher started.")
+        print(" Publisher started.")
         while True:
             try:
                 active_topics = get_approved_topics()
                 if not active_topics:
-                    print("⚠️ No active topics found.")
+                    print(" No active topics found.")
                 for topic in active_topics:
                     news_list = fetch_news(topic)
                     if not news_list:
-                        print(f"⚠️ No news found for topic '{topic}'.")
+                        print(f" No news found for topic '{topic}'.")
                         continue
 
                     for article in news_list:
@@ -33,15 +33,15 @@ class PublisherThread(threading.Thread):
                                 "url": article.get("url", ""),
                             }
                             self.producer.send(topic, value=payload)
-                            print(f"📤 Published to {topic}: {payload['headline']}")
+                            print(f" Published to {topic}: {payload['headline']}")
                             time.sleep(1)
                         except Exception as e:
-                            print(f"❌ Error sending to {topic}: {e}")
+                            print(f"Error sending to {topic}: {e}")
 
-                self.producer.flush()  # ✅ Make sure all messages are actually sent
+                self.producer.flush()  
                 time.sleep(self.interval)
 
             except Exception as e:
-                print(f"❌ Publisher loop error: {e}")
+                print(f" Publisher loop error: {e}")
                 time.sleep(5)
 

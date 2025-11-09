@@ -1,12 +1,12 @@
 # Dynamic-Content-Stream-with-Kafka
-# 🧠 Dynamic Content Stream with Kafka – **Producer Node (Node 1)**  
+#  **Producer Node (Node 1)**  
 
 This module implements the **Producer Node**, which acts as the **data-ingestion engine** in a distributed Kafka-based content pipeline.  
 It dynamically generates topics, creates them in Kafka using the **Kafka Admin API**, and continuously publishes real-time messages.  
 
 ---
 
-## 🏗️ System Overview  
+##  System Overview  
 
 | Node | Description | Responsibility |
 |------|--------------|----------------|
@@ -17,9 +17,9 @@ It dynamically generates topics, creates them in Kafka using the **Kafka Admin A
 
 ---
 
-## 🧩 Features Implemented  
+##  Features Implemented  
 
-### ✅ Multi-Threaded Producer Design  
+###  Multi-Threaded Producer Design  
 
 | Thread | Description |
 |--------|-------------|
@@ -29,7 +29,7 @@ It dynamically generates topics, creates them in Kafka using the **Kafka Admin A
 
 ---
 
-### 🔁 Dynamic Topic Lifecycle  
+###  Dynamic Topic Lifecycle  
 
 | Stage | Status | Managed By |
 |--------|---------|------------|
@@ -42,7 +42,7 @@ It dynamically generates topics, creates them in Kafka using the **Kafka Admin A
 
 ---
 
-## 🧠 Technology Stack  
+##  Technology Stack  
 
 | Component | Technology |
 |------------|-------------|
@@ -54,7 +54,7 @@ It dynamically generates topics, creates them in Kafka using the **Kafka Admin A
 
 ---
 
-## ⚡ How It Works  
+##  How It Works  
 
 1️⃣ **InputListenerThread** auto-generates topics and inserts them into the MySQL DB as `pending`.  
 2️⃣ **Admin (Node 4)** approves topics and updates their status to `approved`.  
@@ -66,7 +66,7 @@ It dynamically generates topics, creates them in Kafka using the **Kafka Admin A
  
 ---
 
-## 🧰 Setup & Run Instructions  
+##  Setup & Run Instructions  
 
 ### 1️ Install Dependencies  
 ```bash

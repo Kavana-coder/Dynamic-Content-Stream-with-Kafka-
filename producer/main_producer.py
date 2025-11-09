@@ -4,7 +4,7 @@ from threads.topic_watcher import TopicWatcherThread
 from threads.publisher import PublisherThread
 
 if __name__ == "__main__":
-    print("🔧 Starting Dynamic Kafka Producer Node...")
+    print(" Starting Dynamic Kafka Producer Node...")
 
     input_thread = InputListenerThread()
     watcher_thread = TopicWatcherThread()
