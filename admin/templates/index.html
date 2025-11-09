@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kafka Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }
+        h1 { text-align:center; color:#333; }
+        h2 { text-align: center; color: #555; border-bottom: 2px solid #eee; padding-bottom: 10px;}
+        
+        /* Layout for two columns */
+        .container {
+            display: flex;
+            justify-content: space-around;
+            width: 90%;
+            margin: 0 auto;
+        }
+        .column {
+            width: 48%;
+        }
+
+        table { 
+            width: 100%; 
+            margin: 20px auto; 
+            border-collapse: collapse; 
+            background: #fff; 
+            box-shadow:0 2px 8px rgba(0,0,0,0.1);
+        }
+        th, td { 
+            padding: 12px 20px; 
+            border-bottom:1px solid #ddd; 
+            text-align:center; 
+        }
+        th { background-color:#007BFF; color:white; }
+        tr:hover { background-color:#f1f1f1; }
+        
+        button { padding:6px 12px; border:none; border-radius:4px; cursor:pointer; color:white; font-size: 14px;}
+        .approve { background-color:#28a745; }
+        .deactivate { background-color:#dc3545; }
+        
+        #request-form {
+            width: 90%;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+        #request-form input[type="text"] { padding: 10px; width: 300px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px;}
+        #request-form button { background-color: #007BFF; padding: 10px 20px;}
+    </style>
+</head>
+<body>
+    <h1>Full Kafka Control Dashboard</h1>
+
+   
+    <div class="container">
+        <div class="column">
+            <h2>Topic Management (Admin)</h2>
+            <div id="topics-table">
+                </div>
+        </div>
+
+        <div class="column">
+            <h2>Consumer Subscriptions</h2>
+            <div id="subscriptions-table">
+                </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * 1. TOPIC MANAGEMENT (ADMIN)
+     * Fetches all topics from the server and builds the Admin table.
+     */
+    async function loadTopics() {
+        let response = await fetch('/topics');
+        let topics = await response.json();
+
+        let html = "<table>";
+        html += "<tr><th>Topic Name</th><th>Status</th><th>Action</th></tr>";
+
+        if (topics.length === 0) {
+            html += '<tr><td colspan="3">No topics found. Request one above!</td></tr>';
+        }
+
+        topics.forEach(t => {
+            html += `<tr>
+                <td>${t.name}</td>
+                <td>${t.status}</td>
+                <td>`;
+            
+            // --- THIS IS THE MODIFIED LOGIC ---
+            if(t.status === 'pending'){
+                html += `<button class="approve" onclick="approveTopic('${t.name}')">Approve</button>`;
+            
+            } else if(t.status === 'active' || t.status === 'approved'){
+                html += `<button class="deactivate" onclick="deactivateTopic('${t.name}')">Deactivate</button>`;
+            
+            // --- THIS IS THE NEW PART ---
+            } else if(t.status === 'inactive') {
+                // Use 'approve' class for a green button
+                html += `<button class="approve" onclick="activateTopic('${t.name}')">Activate</Ubutton>`;
+            }
+            // --- END OF MODIFICATION ---
+
+            html += `</td></tr>`;
+        });
+
+        html += "</table>";
+        document.getElementById("topics-table").innerHTML = html;
+    }
+
+    /**
+     * 2. SUBSCRIPTION MONITORING
+     * Fetches all subscriptions and builds the monitoring table.
+     */
+    async function loadSubscriptions() {
+        let response = await fetch('/subscriptions'); 
+        let subs = await response.json();
+
+        let html = "<table>";
+        html += "<tr><th>Topic Name</th><th>Subscribed User / Consumer</th></tr>";
+
+        if (subs.length === 0) {
+            html += '<tr><td colspan="2">No consumers have subscribed to any topics yet.</td></tr>';
+        }
+
+        subs.forEach(s => {
+            html += `<tr>
+                <td>${s.topic_name}</td>
+                <td>${s.user}</td>
+            </tr>`;
+        });
+
+        html += "</table>";
+        document.getElementById("subscriptions-table").innerHTML = html;
+    }
+
+    // --- Helper functions for Admin buttons ---
+
+    async function approveTopic(topicName) {
+        await fetch('/approve_topic', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({topic_name: topicName})
+        });
+        loadDashboard(); // Refresh both tables
+    }
+
+    async function deactivateTopic(topicName) {
+        await fetch('/reject_topic', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({topic_name: topicName})
+        });
+        loadDashboard(); // Refresh both tables
+    }
+
+    // --- ADD THIS NEW JAVASCRIPT FUNCTION ---
+    async function activateTopic(topicName) {
+        await fetch('/activate_topic', { // Calls the new API route
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({topic_name: topicName})
+        });
+        loadDashboard(); // Refresh both tables
+    }
+    // --- END OF NEW FUNCTION ---
+
+    async function requestNewTopic() {
+        let topicName = document.getElementById('new-topic-name').value;
+        if (!topicName) { alert("Please enter a topic name"); return; }
+
+        await fetch('/add_topic', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({topic_name: topicName})
+        });
+        
+        document.getElementById('new-topic-name').value = '';
+        loadDashboard(); // Refresh both tables
+    }
+
+    // --- Main execution ---
+    
+    async function loadDashboard() {
+        await loadTopics();
+        await loadSubscriptions();
+    }
+    
+    loadDashboard();
+    setInterval(loadDashboard, 5000); 
+</script>
+</body>
+</html>
