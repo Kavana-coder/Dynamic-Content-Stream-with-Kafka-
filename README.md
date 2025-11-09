@@ -1,6 +1,31 @@
 # Dynamic-Content-Stream-with-Kafka
+Producer Node (Node 1)
 
+This module implements the Producer Node, which acts as the data ingestion engine in a distributed Kafka-based content pipeline.
+It dynamically generates topics, creates them in Kafka using the Admin API, and continuously publishes real-time messages.
+| Node                          | Description             | Responsibility                                                         |
+| ----------------------------- | ----------------------- | ---------------------------------------------------------------------- |
+| **Node 1 – Producer**         | 🟢 *This module*        | Automatically generates, approves, and publishes dynamic Kafka topics. |
+| **Node 2 – Broker**           | 🔵 Kafka message router | Manages message delivery between producers and consumers.              |
+| **Node 3 – Consumer**         | 🟣 Dynamic subscriber   | Subscribes to active topics and consumes real-time data.               |
+| **Node 4 – Admin & Database** | 🟠 Control layer        | Approves topics, maintains metadata, and stores user-topic mappings.   |
+| Thread                      | Description                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1️⃣ InputListenerThread** | Automatically generates new topic requests (e.g., *AI*, *Bitcoin*, *Sports*) from a dataset or list, and inserts them into the MySQL database as `pending`. |
+| **2️⃣ TopicWatcherThread**  | Monitors the database for `approved` topics, creates corresponding Kafka topics using the **Kafka Admin API**, and updates their status to `active`.        |
+| **3️⃣ PublisherThread**     | Continuously publishes live or simulated data (e.g., news headlines) to all active Kafka topics in real time.                                           
+InputListenerThread auto-generates topics → inserts them into the MySQL DB as pending.
 
+Admin (Node 4) approves topics → updates their status to approved.
+
+TopicWatcherThread detects approved topics → creates them in Kafka (Node 2) → marks as active.
+
+PublisherThread publishes continuous simulated or News API data.
+ Consumer (Node 3) subscribes dynamically and receives live updates.
+ Install Dependencies
+pip install -r requirements.txt
+Run Producer Node
+python3 main_producer.py
 
 ## Consumer
 
