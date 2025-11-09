@@ -102,3 +102,54 @@ It contains the Kafka broker configuration and instructions required to run the 
 
 See `broker/README.md` for full details and commands.
 
+
+
+## Admin & Database     
+
+This is the Admin & Database component, serving as the central control plane for the distributed News Aggregation system.
+It provides a web-based dashboard for human administrators to manage the topic lifecycle and a REST API for the Producer and Consumer nodes to coordinate their actions.
+
+---
+
+### Features
+
+* **Admin Dashboard:** A Flask-based web UI for real-time system management.
+* **Topic Lifecycle Control:** Allows administrators to `Approve` new pending topics, `Deactivate` live topics, and `Re-activate` inactive topics.
+* **Live System Monitoring:** The dashboard displays the real-time status of all topics (`pending`, `approved`, `active`, `inactive`) and shows a live-updating table of all consumer subscriptions.
+* **REST API for Nodes:**
+    * Provides `/topics/active` endpoint for Consumers to discover what to subscribe to.
+    * Provides `/subscribe` endpoint for Consumers to register their activity.
+    * Provides `/topics` (all) for the Producer's `TopicWatcher` to find `approved` topics.
+* **Database Control:** Acts as the single source of truth, storing topic metadata and user subscriptions in a MySQL/SQLite database.
+
+---
+
+### 🚀 How to Run
+
+1.  **Navigate to the admin folder:**
+    ```bash
+    cd admin/
+    ```
+
+2.  **Create & Activate Virtual Environment:**
+    ```bash
+    # On Windows
+    python -m venv venv
+    .\venv\Scripts\activate
+    
+    # On macOS/Linux
+    python3 -m venv venv
+    source venv/bin/activate
+    ```
+
+3.  **Configure:**
+    * Create a `config.py` file in the `admin/` directory.
+    * Use `config.py.example` as a template.
+    * Fill in your `DB_URI`, and other settings.
+
+4.  **Run the Server:**
+    ```bash
+    python app.py
+    ```
+
+5.  Access the dashboard in your browser.
