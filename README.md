@@ -14,3 +14,15 @@ It automatically connects to the Admin API to fetch active topics, allows the us
 - Nicely formatted output with topic name, title, source, description & link
 - Automatic re-polling every 30 seconds for topic changes
 - Multi-threaded: one thread polls for topics, another consumes Kafka messages
+
+## Broker
+
+This is the Broker component of the distributed News Aggregation system.
+It contains the Kafka broker configuration and instructions required to run the broker and Zookeeper used by the project.
+
+## Features
+- Documents the changes made to `config/server.properties` for this broker (listeners/advertised.listeners set to the broker IP, auto-create topics disabled, delete topic enabled, partition & replication defaults).
+
+
+See `broker/README.md` for full details and commands.
+
