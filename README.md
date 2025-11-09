@@ -124,7 +124,7 @@ It provides a web-based dashboard for human administrators to manage the topic l
 
 ---
 
-### 🚀 How to Run
+### How to Run
 
 1.  **Navigate to the admin folder:**
     ```bash
